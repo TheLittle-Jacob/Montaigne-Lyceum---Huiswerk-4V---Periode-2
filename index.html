@@ -330,6 +330,26 @@ nav button.on:hover{box-shadow:0 12px 22px -12px var(--g2)}
 .qrbox[hidden]{display:none}
 .qrbox svg{display:block;width:100%;height:auto}
 .ld{color:var(--mute);font-size:.78rem;white-space:nowrap}
+.t.hl{animation:hl 2.4s ease-out}
+@keyframes hl{0%,55%{background:color-mix(in srgb,var(--acc) 22%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 40%,transparent)}100%{background:transparent;box-shadow:0 0 0 0 transparent}}
+@media (prefers-reduced-motion:reduce){.t.hl{background:color-mix(in srgb,var(--acc) 22%,transparent)}}
+.lk{display:inline-flex;align-items:center;color:var(--acc);text-decoration:none;padding:0 4px}
+.lk:hover{color:var(--g2)}
+.lk:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+
+.dlr{display:flex;align-items:center;gap:10px}
+.agp{width:min(470px,calc(100vw - 28px))}
+.agm{margin:12px 0 4px;font-weight:800;font-family:'Baloo 2','Manrope',system-ui,sans-serif;text-transform:capitalize}
+.agr{display:flex;gap:10px;align-items:center;padding:6px 8px;margin:0 -8px;border-radius:12px}
+.agr.now{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.agd{flex:0 0 42px;text-align:center;border-radius:11px;padding:3px 0;background:color-mix(in srgb,var(--acc) 14%,transparent)}
+.agd b{display:block;font-size:1.05rem;line-height:1.1;font-family:'Baloo 2','Manrope',system-ui,sans-serif}
+.agd small{display:block;font-size:.62rem;text-transform:uppercase;color:var(--mute)}
+.agt{min-width:0;font-size:.9rem}
+.agt a{color:var(--ink);font-weight:600;text-decoration:none}
+.agt a:hover{text-decoration:underline}
+.agt small{display:block;color:var(--mute);font-size:.76rem}
+#agn a{color:var(--acc)}
 </style>
 </head>
 <body>
@@ -354,7 +374,7 @@ nav button.on:hover{box-shadow:0 12px 22px -12px var(--g2)}
   <p class="sub">9 november t/m 22 januari</p>
   <div class="total"><div class="row"><span>Hele periode</span><b id="tp"></b></div><div class="bar"><i id="tb"></i></div></div>
   
-  <section class="dlov" id="dlov" aria-label="Aankomende deadlines"><div class="dlh"><h2>Aankomende deadlines</h2><span id="dlc"></span></div><div class="dlrow" id="dlrow"></div></section>
+  <section class="dlov" id="dlov" aria-label="Aankomende deadlines"><div class="dlh"><h2>Aankomende deadlines</h2><span class="dlr"><span id="dlc"></span><button class="mini" id="agbtn">Schoolagenda</button></span></div><div class="dlrow" id="dlrow"></div></section>
   <div class="srchbox"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg><input id="q" class="inp q" type="search" placeholder="Zoek in alle taken, bijv. hoofdstuk 3" aria-label="Zoeken"></div>
   <nav id="nav" aria-label="Weken"></nav>
   <div class="head"><div class="ttl"><h2 id="wt"></h2><button class="plus" id="plus" aria-label="Eigen taak toevoegen" title="Eigen taak toevoegen">+</button></div><div class="tools"><button class="mini" id="fold">Alles openklappen</button></div></div>
@@ -397,6 +417,9 @@ nav button.on:hover{box-shadow:0 12px 22px -12px var(--g2)}
     <div class="tphead"><b>Taak aanpassen</b><button class="mini" id="eClose">Sluiten</button></div>
     <textarea id="eT" class="nt" rows="4" aria-label="Tekst van de taak"></textarea>
     <p class="sub" id="eO" style="font-size:.8rem"></p>
+    <label for="eU" class="meta" style="display:block;margin:2px 0 4px">Link bij deze taak (optioneel, bijvoorbeeld Teams, Magister of een bestand)</label>
+    <input id="eU" class="inp" type="url" placeholder="https://…" autocomplete="off" style="margin:0 0 6px">
+    <p class="err" id="eE"></p>
     <div class="rowb"><button class="go" id="eSave" style="width:auto;padding:10px 22px">Opslaan</button><button class="mini" id="eReset">Terug naar origineel</button></div>
   </div>
   <div class="tpanel addp" id="dInfo" role="dialog" aria-label="Toetsinfo" hidden>
@@ -411,6 +434,12 @@ nav button.on:hover{box-shadow:0 12px 22px -12px var(--g2)}
     <div class="rowb"><button class="go" id="shCopy" style="width:auto;padding:10px 20px">Kopieer link</button><button class="mini" id="shShare" hidden>Delen…</button></div>
     <p class="sub" style="font-size:.8rem">Wie de link opent, begint met een lege planner en vult zijn eigen naam en vakken in. Jouw vinkjes blijven bij jou.</p>
   </div>
+  <div class="tpanel addp agp" id="dAg" role="dialog" aria-label="Schoolagenda" hidden>
+    <div class="tphead"><b>Schoolagenda</b><button class="mini" id="agClose">Sluiten</button></div>
+    <div class="seg" id="agseg"><button data-a="me" class="on">Voor mij</button><button data-a="all">Alles</button></div>
+    <div id="agl"></div>
+    <p class="sub" id="agn" style="font-size:.8rem"></p>
+  </div>
   <div id="list"></div>
   <div id="extra">
     
@@ -419,7 +448,7 @@ nav button.on:hover{box-shadow:0 12px 22px -12px var(--g2)}
     
   </div>
   <button class="reset" id="reset">Vinkjes van deze week wissen</button>
-  <div class="foot"><span class="fl"><button class="ver" id="ver"><span class="nd" id="nd"></span>Versie <span id="vn"></span> · Wat is er nieuw?</button><button class="ver" id="kbtn">Sneltoetsen</button><button class="ver" id="shbtn">Delen</button></span><span class="credit">Gemaakt door Jacob met hulp van Claude AI</span></div>
+  <div class="foot"><span class="fl"><button class="ver" id="ver"><span class="nd" id="nd"></span>Versie <span id="vn"></span> · Wat is er nieuw?</button><button class="ver" id="kbtn">Sneltoetsen</button><button class="ver" id="shbtn">Delen</button><button class="ver" id="agbtn2">Schoolagenda</button></span><span class="credit">Gemaakt door Jacob met hulp van Claude AI</span></div>
   </div>
   </div>
   <button class="tbtn" id="tbtn" aria-label="Timer openen" aria-expanded="false"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span id="tsum"></span></button>
@@ -681,8 +710,9 @@ $('sw').onclick=e=>{const b=e.target.closest('button');if(b)setAccent(b.dataset.
 $('pcol').oninput=e=>setAccent(hueOf(e.target.value));
 $('pal').onclick=()=>{const o=$('dPal').hidden;$('dPal').hidden=!o;if(o){drawSw();drawTh();drawBg()}};
 $('pClose').onclick=()=>{$('dPal').hidden=true};
-const VER='1.5';
+const VER='1.6';
 const LOG=[
+['1.6','8 dec 2026',['Schoolagenda: de openbare agenda van montaignelyceum.nl in de planner (knop bij de deadlines, onderaan, of de A-toets), met een keuze tussen Voor mij en Alles','Een link bij een taak: vul hem in via het potloodje (Teams, Magister of een bestand). Daarna staat er een schakelicoontje bij de taak om hem met één tik te openen','Klik op een kaartje bij de aankomende deadlines en je gaat meteen naar die taak: de week en het vak gaan open en de taak licht even op']],
 ['1.5','2 dec 2026',['Overzicht van aankomende deadlines bovenaan: je eigen deadlines, toetsen en po-inleverdata op volgorde. Tik op een kaartje om naar die week te gaan','Bij een toets kun je een toetsdatum invullen (+ toetsdatum onder de toets). Die komt dan in het overzicht van aankomende deadlines en in de toetsinfo','Planner delen met een QR-code en een kopieerknop (onderaan bij Delen, en in de instellingen)','Taken die er na een update bij zijn gekomen krijgen een Nieuw-label, met een knop Gezien om ze weg te halen']],
 ['1.4','21 nov 2026',['Toetsinfo: tik bij een toets op het i-knopje voor de leerstof, de weging en de duur uit de studiewijzer','Taken zelf aanpassen met het potloodje. Je kunt altijd terug naar de originele tekst','Verfijnder uiterlijk: zachtere schaduwen, kleurverloop in de balken, rondere labels en kleine bewegingen als je iets aanwijst']],
 ['1.3.1','21 nov 2026',['Het weekend hoort nu nog bij de week die net voorbij is, ook als je de planner opent en bij de D-toets']],
@@ -728,9 +758,9 @@ $('tNext').onclick=()=>{if(ts<TOUR.length-1){ts++;tourShow()}else tourClose()};
 $('tBack').onclick=()=>{if(ts>0){ts--;tourShow()}};
 $('tSkip').onclick=tourClose;
 $('pTour').onclick=()=>{$('dPal').hidden=true;tourOpen()};
-const KEYS=[[['/'],'Zoeken in alle taken'],[['\u2190','\u2192'],'Vorige of volgende week'],[['D'],'Naar deze week'],[['N'],'Nieuwe eigen taak'],[['F'],'Filter wisselen'],[['O'],'Alle vakken open- of dichtklappen'],[['T'],'Timer openen of sluiten'],[['I'],'Instellingen'],[['?'],'Dit overzicht'],[['Esc'],'Venster sluiten']];
+const KEYS=[[['/'],'Zoeken in alle taken'],[['\u2190','\u2192'],'Vorige of volgende week'],[['D'],'Naar deze week'],[['N'],'Nieuwe eigen taak'],[['F'],'Filter wisselen'],[['O'],'Alle vakken open- of dichtklappen'],[['T'],'Timer openen of sluiten'],[['I'],'Instellingen'],[['A'],'Schoolagenda'],[['?'],'Dit overzicht'],[['Esc'],'Venster sluiten']];
 $('kl').innerHTML=KEYS.map(([k,t])=>'<div class="kr"><span class="kk">'+k.map(x=>'<kbd>'+x+'</kbd>').join('')+'</span><span>'+t+'</span></div>').join('');
-const closeAll=()=>{tOpen(false);['dAddP','dPal','dLog','dKeys','dEdit','dInfo','dShare'].forEach(i=>$(i).hidden=true)};
+const closeAll=()=>{tOpen(false);['dAddP','dPal','dLog','dKeys','dEdit','dInfo','dShare','dAg'].forEach(i=>$(i).hidden=true)};
 const openKeys=()=>{closeAll();$('dKeys').hidden=false};
 $('kbtn').onclick=$('pKeys').onclick=()=>{$('dPal').hidden=true;openKeys()};
 $('kClose').onclick=()=>{$('dKeys').hidden=true};
@@ -750,8 +780,13 @@ const dcHTML=o=>{const t=D[o.w][o.i],id=o.id,to=t[1][0]==='!',ed=edits[id]!==und
   if(o.ex){const n=daysTo(o.date),d=new Date(o.date+'T12:00');b=d.getDate();sm=d.toLocaleDateString('nl-NL',{month:'short'}).replace('.','');
     rel=n<0?'te laat':n===0?'vandaag':n===1?'morgen':'over '+n+' dagen';cls=n<0?'late':n<=1?'soon':''}
   else{const n=daysTo(o.date),late=daysTo(addD(o.fri,2))<0;b=wl(o.w).replace('Wk ','');sm='week';rel=late?'te laat':n<=0?'deze week':'over '+n+' dagen';cls=late?'late':n<=0?'soon':''}
-  return `<button class="dc ${cls}" data-gw="${o.w}" style="--c:hsl(${V[t[0]][1]} 65% 52%)" title="Ga naar ${wl(o.w)}"><span class="dd"><b>${b}</b><small>${sm}</small></span><span class="dt"><span class="dx">${tx}</span><small>${V[t[0]][0]} \u00b7 ${rel}</small></span></button>`};
-$('dlrow').onclick=e=>{const b=e.target.closest('[data-gw]');if(b){cur=b.dataset.gw;render();$('wt').scrollIntoView({behavior:'smooth',block:'start'})}};
+  return `<button class="dc ${cls}" data-gw="${o.w}" data-id="${o.id}" style="--c:hsl(${V[t[0]][1]} 65% 52%)" title="Ga naar deze taak in ${wl(o.w)}"><span class="dd"><b>${b}</b><small>${sm}</small></span><span class="dt"><span class="dx">${tx}</span><small>${V[t[0]][0]} \u00b7 ${rel}</small></span></button>`};
+$('dlrow').onclick=e=>{const b=e.target.closest('[data-gw]');if(!b)return;const id=b.dataset.id;cur=b.dataset.gw;flt='all';$('q').value='';
+  const l=id&&loc(id);if(l)delete coll[D[l[0]][l[1]][0]];
+  render();
+  const inp=id&&[...document.querySelectorAll('#list .t input')].find(i=>i.dataset.id===id),row=inp&&inp.closest('.t');
+  if(row){row.classList.add('hl');row.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(()=>row.classList.remove('hl'),2600)}
+  else $('wt').scrollIntoView({behavior:'smooth',block:'start'})};
 /* ---- nieuwe taken sinds je laatste bezoek ---- */
 const curIds=()=>{const r=[];for(const w in D)D[w].forEach((t,i)=>{const id=ID[w][i];if(t[0]&&!cu.has(id))r.push(id)});return r};
 let known=ld('hw4v-known',null);if(!known){known=curIds();sv('hw4v-known',known)}
@@ -763,13 +798,31 @@ function openShare(){closeAll();const u=location.protocol==='file:'?'':location.
   if(u&&window.qrcode){try{const q=qrcode(0,'M');q.addData(u);q.make();svg=q.createSvgTag({cellSize:4,margin:2,scalable:true,alt:'QR-code naar de planner'})}catch(e){}}
   $('shU').dataset.u=u;$('shU').textContent=u||'Je hebt nu het bestand zelf geopend. Deel de link van de website, dan werkt de QR-code.';
   $('qr').innerHTML=svg;$('qr').hidden=!svg;$('shCopy').hidden=!u;$('shShare').hidden=!(u&&navigator.share);$('dShare').hidden=false}
-$('shbtn').onclick=openShare;$('pShare').onclick=()=>{$('dPal').hidden=true;openShare()};$('shClose').onclick=()=>{$('dShare').hidden=true};
+$('shbtn').onclick=openShare;
+/* ---- schoolagenda (openbare agenda van montaignelyceum.nl, opgehaald op 8 dec 2026) ---- */
+const AGD='8 dec 2026',AG=[["2026-12-08","","MOL gesprekken 1","",1,"mol-gesprekken-1"],["2026-12-09","","MOL gesprekken 1","",1,"mol-gesprekken-1-2"],["2026-12-10","","Trainingen wereldburgerstage","16:15–20:30",1,"trainingen-wereldburgerstage-2"],["2026-12-11","","Gymnasiumdag","",0,"gymnasiumdag"],["2026-12-12","","Studiekeuzebeurs West klas 2/3/4 voor ouders en leerlingen","",1,"studiekeuzebeurs-west-klas-2-3-4-voor-ouders-en-leerlingen"],["2026-12-14","","MBO kies je zo en decaanvoorlichting klas 4K/4M","",0,"mbo-kies-je-zo-en-decaanvoorlichting-klas-4k-4m"],["2026-12-14","2026-12-18","Praktijkstage 3 vmbo","",0,"praktijkstage-3-vmbo"],["2026-12-15","","Tekenen/Handvaardigheid excursie 4H/4V","09:00–14:30",1,"tekenen-handvaardigheid-excursie-4h-4v"],["2026-12-17","","Deadline PWS Concept 5H/6V","",0,"deadline-pws-concept-5h-6v"],["2026-12-21","2027-01-01","Kerstvakantie","",1,"kerstvakantie"],["2027-01-04","","Les vanaf 4e uur","08:00–17:00",1,"les-vanaf-4e-uur"],["2027-01-07","","Start masterclasses periode 2","",1,"start-masterclasses-periode-2"],["2027-01-12","","Studiedag: geen lessen","",1,"studiedag-leerlingen-lesvrij"],["2027-01-13","2027-01-15","Toetsweek 2 / Schoolexamen 2","",1,"toetsweek-2-schoolexamen-2"],["2027-01-18","2027-01-20","Toetsweek 2 / Schoolexamen 2","",1,"toetsweek-2-schoolexamen-2-2"],["2027-01-20","","Muziek activiteit Koorenhuis 3K/3M/4M","08:00–16:00",0,"muziek-activiteit-koorenhuis-3k-3m-4m-2"],["2027-01-21","","BTE excursie 3m/4m","10:15–13:15",0,"bte-excursie-3m-4m"],["2027-01-22","","Inhaal toetsweek 2 / Schoolexamen 2","",1,"inhaal-toetsweek-2-schoolexamen-2"],["2027-01-25","","Inhaal toetsweek 2 / Schoolexamen 2","",1,"inhaal-toetsweek-2-schoolexamen-2-2"],["2027-01-25","","Rekentoets","",1,"rekentoets"],["2027-01-26","","Bekijk je Toekomst Event 4H","",0,"bekijk-je-toekomst-event-4h"],["2027-01-26","","Excursie Oranjehotel 2ma","12:15–15:15",0,"excursie-oranjehotel-2ma"],["2027-01-26","","Excursie Oranjehotel 2mb","13:15–16:15",0,"excursie-oranjehotel-2mb"],["2027-01-27","","Diatoetsen 2e klassen en 3H/3V","",0,"diatoetsen-2e-klassen-en-3h-3v"],["2027-01-27","","Excursie Oranjehotel 3ha","13:15–16:15",0,"excursie-oranjehotel-3ha"],["2027-01-28","","Bezoek BJT beurs 3de klas VMBO","11:30–14:00",0,"bezoek-bjt-beurs-3de-klas-vmbo"],["2027-01-28","","Excursie Oranjehotel 3hb","12:15–15:15",0,"excursie-oranjehotel-3hb"],["2027-01-28","","Excursie Oranjehotel 3gva","13:15–16:15",0,"excursie-oranjehotel-3gva"],["2027-01-29","","Excursie Oranjehotel 3vb","12:15–15:15",0,"excursie-oranjehotel-3vb"],["2027-01-29","","Excursie Oranjehotel 3vc","13:15–16:15",0,"excursie-oranjehotel-3vc"],["2027-02-02","","Diatoetsen 2e klassen en 3H/3V","",0,"diatoetsen-2e-klassen-en-3h-3v-2"],["2027-02-03","","Voorlichting ouders en leerlingen klas 2 vmbo","",0,"voorlichting-ouders-en-leerlingen-klas-2-vmbo"],["2027-02-03","","Informatieavond nieuwe vakken 3hv","",0,"informatieavond-nieuwe-vakken-3hv"],["2027-02-04","","Informatieavond schooljaar 2027-2028","",0,"informatieavond-schooljaar-2027-2028"],["2027-02-04","","Diatoetsen 2e klassen en 3H/3V","",0,"diatoetsen-2e-klassen-en-3h-3v-3"],["2027-02-06","","Open dag","",0,"open-dag"],["2027-02-09","","Diatoetsen 2e klassen en 3H/3V","",0,"diatoetsen-2e-klassen-en-3h-3v-4"],["2027-02-09","","Rondleidingen","16:00–17:00",0,"rondleidingen-5"],["2027-02-11","","Herkansing toetsweek 2 / Schoolexamen 2","",1,"herkansing-toetsweek-2-schoolexamen-2"],["2027-02-11","","Rondleidingen","16:00–17:00",0,"rondleidingen-9"],["2027-02-15","2027-02-19","LOB-week 3HV","",0,"lob-week-3hv"],["2027-02-15","","Rondleidingen","16:00–17:00",0,"rondleidingen-10"],["2027-02-16","","MOL-gesprekken 2","",1,"mol-gesprekken-2-2"],["2027-02-17","","MOL-gesprekken 2","",1,"mol-gesprekken-2-3"],["2027-02-17","","Rondleidingen","16:00–17:00",0,"rondleidingen-11"],["2027-02-18","","Carrousel ROC Mondriaan – diverse locaties 3k/3M","",0,"carrousel-roc-mondriaan-diverse-locaties-3k-3m"],["2027-02-18","","PWS 5H/6V Definitief inleveren","",0,"pws-5h-6v-definitief-inleveren"],["2027-02-22","2027-02-26","Voorjaarsvakantie","",1,"voorjaarsvakantie"]];
+let agM='me';
+const MNL=['januari','februari','maart','april','mei','juni','juli','augustus','september','oktober','november','december'],MNS=['jan','feb','mrt','apr','mei','jun','jul','aug','sep','okt','nov','dec'],DNS=['zo','ma','di','wo','do','vr','za'];
+function agHTML(){let h='',last='',hid=0;
+  AG.forEach(([s,e,t,tm,me,sl])=>{const end=e||s;if(daysTo(end)<0)return;if(agM==='me'&&!me){hid++;return}
+    const d=new Date(s+'T12:00'),ml=MNL[d.getMonth()]+' '+d.getFullYear(),a=daysTo(s),on=a<=0&&daysTo(end)>=0;
+    if(ml!==last){h+='<div class="agm">'+ml+'</div>';last=ml}
+    const rel=on?'nu bezig':a===0?'vandaag':a===1?'morgen':'over '+a+' dagen',ed=e&&new Date(e+'T12:00');
+    h+='<div class="agr'+(on?' now':'')+'"><span class="agd"><b>'+d.getDate()+'</b><small>'+DNS[d.getDay()]+'</small></span><span class="agt"><a href="https://montaignelyceum.nl/evenement/'+sl+'/" target="_blank" rel="noopener noreferrer">'+esc(t)+'</a><small>'+[e?'t/m '+ed.getDate()+' '+MNS[ed.getMonth()]:'',tm,rel].filter(Boolean).join(' \u00b7 ')+'</small></span></div>'});
+  $('agl').innerHTML=h||'<p class="sub">Geen activiteiten gevonden.</p>';
+  $('agn').innerHTML=(agM==='me'&&hid?hid+' activiteiten voor andere klassen of nieuwe leerlingen zijn verborgen. ':'')+'Bron: <a href="https://montaignelyceum.nl/agenda/" target="_blank" rel="noopener noreferrer">montaignelyceum.nl/agenda</a>, opgehaald op '+AGD+'. De school kan data wijzigen, kijk voor de laatste stand op de website. Staat er geen klas bij een activiteit, dan geldt hij voor iedereen.'}
+function openAg(){closeAll();agHTML();$('dAg').hidden=false}
+$('agbtn').onclick=$('agbtn2').onclick=openAg;
+$('agClose').onclick=()=>{$('dAg').hidden=true};
+$('agseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;agM=b.dataset.a;[...$('agseg').children].forEach(x=>x.classList.toggle('on',x===b));agHTML()};
+$('pShare').onclick=()=>{$('dPal').hidden=true;openShare()};$('shClose').onclick=()=>{$('dShare').hidden=true};
 $('shCopy').onclick=()=>{const u=$('shU').dataset.u,ok=()=>{$('shCopy').textContent='Gekopieerd';setTimeout(()=>{$('shCopy').textContent='Kopieer link'},1500)};
   const fb=()=>{const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){}t.remove()};
   if(navigator.clipboard)navigator.clipboard.writeText(u).then(ok,fb);else fb()};
 $('shShare').onclick=()=>{navigator.share({title:document.title,url:$('shU').dataset.u}).catch(()=>{})};
 
-let edits=ld('hw4v-edit',{}),editId=null;
+let edits=ld('hw4v-edit',{}),links=ld('hw4v-links',{}),editId=null;
+const normUrl=v=>{if(!/^[a-z][a-z0-9+.-]*:/i.test(v))v='https://'+v;try{const u=new URL(v);return/^https?:$/.test(u.protocol)&&u.hostname.includes('.')?u.href:''}catch(e){return''}};
 const loc=id=>{for(const w in ID){const i=ID[w].indexOf(id);if(i>=0)return[w,i]}};
 const TI=[
 ['BE','beco421','PO Organisaties (H12 t/m 14)','1','n.v.t.'],['BE','beco422','SE H3, H4, H5','3','60 min'],
@@ -794,12 +847,14 @@ const TI=[
 ['WD','wisdv421','H2 Discrete wiskunde en H3 Kansrekening','4','90 min']];
 const info=(k,tx)=>{const l=tx.toLowerCase();return TI.find(x=>x[0]===k&&(l.includes(x[1])||(x[6]&&l.includes(x[6]))))};
 function openEdit(id){const l=loc(id);if(!l)return;const t=D[l[0]][l[1]],o=t[1][0]==='!'?t[1].slice(1):t[1];editId=id;closeAll();
-  $('eT').value=edits[id]!==undefined?edits[id]:o;$('eO').textContent=edits[id]!==undefined?'Origineel: '+o:'';$('dEdit').hidden=false;$('eT').focus()}
+  $('eU').value=links[id]||'';$('eE').textContent='';$('eT').value=edits[id]!==undefined?edits[id]:o;$('eO').textContent=edits[id]!==undefined?'Origineel: '+o:'';$('dEdit').hidden=false;$('eT').focus()}
 function openInfo(id){const l=loc(id);if(!l)return;const t=D[l[0]][l[1]],f=info(t[0],t[1]);if(!f)return;closeAll();
   $('iT').textContent=V[t[0]][0]+' \u00b7 '+wl(l[0]);
   $('iB').innerHTML=[dl[id]?['Datum',ds(dl[id])[0]]:null,['Leerstof',f[2]],['Weging',f[3]],['Duur',f[4]],f[5]?['Let op',f[5]]:null].filter(Boolean).map(r=>'<div class="kr"><span class="kk">'+r[0]+'</span><span>'+r[1]+'</span></div>').join('');
   $('dInfo').hidden=false}
 $('eSave').onclick=()=>{const v=$('eT').value.trim(),l=loc(editId);if(!v||!l)return;const t=D[l[0]][l[1]],o=t[1][0]==='!'?t[1].slice(1):t[1];
+  const lu=$('eU').value.trim();let nu='';if(lu){nu=normUrl(lu);if(!nu){$('eE').textContent='Dat is geen geldige link. Begin met https://';return}}
+  if(nu)links[editId]=nu;else delete links[editId];sv('hw4v-links',links);
   if(v===o)delete edits[editId];else edits[editId]=v;sv('hw4v-edit',edits);$('dEdit').hidden=true;render()};
 $('eReset').onclick=()=>{delete edits[editId];sv('hw4v-edit',edits);$('dEdit').hidden=true;render()};
 $('eClose').onclick=()=>{$('dEdit').hidden=true};
@@ -816,13 +871,14 @@ document.addEventListener('keydown',e=>{
   else if(k==='ArrowRight')go(1);
   else if(k==='ArrowLeft')go(-1);
   else if(k==='?')openKeys();
-  else if(/^[dnfoti]$/i.test(k)){const c=k.toLowerCase();
+  else if(/^[dnftioa]$/i.test(k)){const c=k.toLowerCase();
     if(c==='d'){cur=todayW;render();const o=document.querySelector('#nav .on');o&&o.scrollIntoView({inline:'center',block:'nearest'})}
     else if(c==='n'){closeAll();$('plus').click()}
     else if(c==='f'){const f=['all','open','dl','star'];flt=f[(f.indexOf(flt)+1)%f.length];render()}
     else if(c==='o')$('fold').click();
     else if(c==='t'){const was=!$('dTimer').hidden;closeAll();if(!was)tOpen(true)}
-    else if(c==='i'){closeAll();$('pal').click()}}
+    else if(c==='i'){closeAll();$('pal').click()}
+    else if(c==='a')openAg()}
   else h=0;
   if(h)e.preventDefault()});
 
@@ -835,7 +891,7 @@ const ds=d=>{const t=new Date();t.setHours(0,0,0,0);const n=Math.round((new Date
   const lab=new Date(d+'T12:00').toLocaleDateString('nl-NL',{weekday:'short',day:'numeric',month:'short'});
   return[lab+' \u00b7 '+(n<0?'te laat':n===0?'vandaag':n===1?'morgen':'over '+n+' dagen'),n<0?'late':n<=1?'soon':'']};
 const rowH=(w,i,meta,ex)=>{const t=D[w][i],id=tid(w,i),to=t[1][0]==='!',c=cu.has(id),ed=edits[id]!==undefined,tx=ed?esc(edits[id]):to?t[1].slice(1):c?esc(t[1]):t[1],inf=to&&info(t[0],t[1]),d=dl[id],[dt,dc]=d?ds(d):['',''];
-  return `<label class="t ${done[id]?'done':''}${lastId===id?' pop':''}" style="--c:hsl(${V[t[0]][1]} 65% 52%)"><input type="checkbox" data-id="${id}" ${done[id]?'checked':''} aria-label="Afvinken"><span class="tb"><span class="tx">${to?'<em class="tag" style="font-style:normal">Toets</em>':''}${c?'<em class="tag mine" style="font-style:normal">Eigen</em>':ed?'<em class="tag mine" style="font-style:normal">Aangepast</em>':''}${fresh.has(id)?'<em class="tag nw" style="font-style:normal">Nieuw</em>':''}${tx}</span>${meta?`<small class="meta">${V[t[0]][0]} \u00b7 ${wl(w)}${ex?' \u00b7 '+ex:''}</small>`:''}<button class="dlb ${done[id]?'':dc}" data-dlb="${id}">${d?(to?'Toets ':'Deadline ')+dt:(to?'+ toetsdatum':'+ deadline')}</button></span><span class="ac">${inf?`<button class="ic inf" data-info="${id}" aria-label="Toetsinfo" title="Toetsinfo">i</button>`:''}<button class="ic" data-edit="${id}" aria-label="Taak aanpassen" title="Taak aanpassen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button><button class="ic ${star[id]?'on':''}" data-star="${id}" aria-pressed="${!!star[id]}" aria-label="Belangrijk">${star[id]?'\u2605':'\u2606'}</button>${c?`<button class="ic" data-del="${id}" aria-label="Verwijder taak">\u2715</button>`:''}</span></label>`};
+  return `<label class="t ${done[id]?'done':''}${lastId===id?' pop':''}" style="--c:hsl(${V[t[0]][1]} 65% 52%)"><input type="checkbox" data-id="${id}" ${done[id]?'checked':''} aria-label="Afvinken"><span class="tb"><span class="tx">${to?'<em class="tag" style="font-style:normal">Toets</em>':''}${c?'<em class="tag mine" style="font-style:normal">Eigen</em>':ed?'<em class="tag mine" style="font-style:normal">Aangepast</em>':''}${fresh.has(id)?'<em class="tag nw" style="font-style:normal">Nieuw</em>':''}${tx}</span>${meta?`<small class="meta">${V[t[0]][0]} \u00b7 ${wl(w)}${ex?' \u00b7 '+ex:''}</small>`:''}<button class="dlb ${done[id]?'':dc}" data-dlb="${id}">${d?(to?'Toets ':'Deadline ')+dt:(to?'+ toetsdatum':'+ deadline')}</button></span><span class="ac">${links[id]?`<a class="ic lk" href="${esc(links[id])}" target="_blank" rel="noopener noreferrer" aria-label="Open de link bij deze taak" title="Open de link bij deze taak"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></a>`:''}${inf?`<button class="ic inf" data-info="${id}" aria-label="Toetsinfo" title="Toetsinfo">i</button>`:''}<button class="ic" data-edit="${id}" aria-label="Taak aanpassen" title="Taak aanpassen"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg></button><button class="ic ${star[id]?'on':''}" data-star="${id}" aria-pressed="${!!star[id]}" aria-label="Belangrijk">${star[id]?'\u2605':'\u2606'}</button>${c?`<button class="ic" data-del="${id}" aria-label="Verwijder taak">\u2715</button>`:''}</span></label>`};
 const row=(w,i,ex)=>rowH(w,i,1,ex);
 function pickDate(id,btn){const r=btn.getBoundingClientRect(),i=document.createElement('input');i.type='date';i.value=dl[id]||'';
   i.style.cssText='position:fixed;opacity:0;width:1px;height:1px;left:'+r.left+'px;top:'+r.bottom+'px';document.body.appendChild(i);
@@ -920,7 +976,7 @@ treset();
 const tOpen=o=>{$('dTimer').hidden=!o;$('tbtn').setAttribute('aria-expanded',o)};
 $('tbtn').onclick=()=>tOpen($('dTimer').hidden);
 $('tclose').onclick=()=>tOpen(false);
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){tOpen(false);$('dAddP').hidden=true;$('dPal').hidden=true;$('dLog').hidden=true;$('dKeys').hidden=true;$('dEdit').hidden=true;$('dInfo').hidden=true;$('dShare').hidden=true;if(!$('tour').hidden)tourClose()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){tOpen(false);$('dAddP').hidden=true;$('dPal').hidden=true;$('dLog').hidden=true;$('dKeys').hidden=true;$('dEdit').hidden=true;$('dInfo').hidden=true;$('dShare').hidden=true;$('dAg').hidden=true;if(!$('tour').hidden)tourClose()}});
 $('edit').onclick=showSetup;
 $('prof').onchange=e=>{
   const p=e.target.value,old=P.p,cb=[...document.querySelectorAll('#vakken input')];
